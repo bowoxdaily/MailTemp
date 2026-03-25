@@ -10,18 +10,27 @@ import CardBox from '@/app/components/shared/CardBox'
 import Image from 'next/image'
 
 const BrandingSettings = () => {
-  const { branding, loading, error, updateBranding, uploadLogo } = useBranding()
+  const { branding, loading, error, updateBranding, uploadLogo, uploadFavicon } = useBranding()
   const [companyName, setCompanyName] = useState('')
+  const [siteTitle, setSiteTitle] = useState('')
+  const [siteDescription, setSiteDescription] = useState('')
   const [logoFile, setLogoFile] = useState<File | null>(null)
   const [logoPreview, setLogoPreview] = useState<string | null>(null)
+  const [faviconFile, setFaviconFile] = useState<File | null>(null)
+  const [faviconPreview, setFaviconPreview] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [successMessage, setSuccessMessage] = useState('')
 
   useEffect(() => {
     if (branding) {
       setCompanyName(branding.company_name)
+      setSiteTitle(branding.site_title)
+      setSiteDescription(branding.site_description)
       if (branding.logo_url) {
         setLogoPreview(branding.logo_url)
+      }
+      if (branding.favicon_url) {
+        setFaviconPreview(branding.favicon_url)
       }
     }
   }, [branding])
@@ -57,21 +66,64 @@ const BrandingSettings = () => {
     }
   }
 
+  const handleFaviconChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (file) {
+      // Validate file type
+      if (!file.type.startsWith('image/')) {
+        alert('Please select an image file')
+        return
+      }
+
+      // Validate file size (max 1MB)
+      if (file.size > 1 * 1024 * 1024) {
+        alert('Favicon size must be less than 1MB')
+        return
+      }
+
+      setFaviconFile(file)
+      
+      // Create preview
+      const reader = new FileReader()
+      reader.onloadend = () => {
+        setFaviconPreview(reader.result as string)
+      }
+      reader.readAsDataURL(file)
+    }
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setSaving(true)
     setSuccessMessage('')
 
     try {
-      // Update company name if changed
+      // Update text fields if changed
+      const updates: Record<string, any> = {}
       if (companyName !== branding?.company_name) {
-        await updateBranding({ company_name: companyName })
+        updates.company_name = companyName
+      }
+      if (siteTitle !== branding?.site_title) {
+        updates.site_title = siteTitle
+      }
+      if (siteDescription !== branding?.site_description) {
+        updates.site_description = siteDescription
+      }
+
+      if (Object.keys(updates).length > 0) {
+        await updateBranding(updates)
       }
 
       // Upload logo if selected
       if (logoFile) {
         await uploadLogo(logoFile)
         setLogoFile(null)
+      }
+
+      // Upload favicon if selected
+      if (faviconFile) {
+        await uploadFavicon(faviconFile)
+        setFaviconFile(null)
       }
 
       setSuccessMessage('Branding settings updated successfully!')
@@ -140,6 +192,45 @@ const BrandingSettings = () => {
                 />
               </div>
 
+              {/* Site Title */}
+              <div>
+                <Label htmlFor="site-title" className="font-medium">
+                  Site Title (Browser Tab)
+                </Label>
+                <Input
+                  id="site-title"
+                  type="text"
+                  placeholder="MailTemp - Admin Dashboard"
+                  value={siteTitle}
+                  onChange={(e) => setSiteTitle(e.target.value)}
+                  className="mt-2"
+                  required
+                />
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                  This title appears in browser tabs and bookmarks
+                </p>
+              </div>
+
+              {/* Site Description */}
+              <div>
+                <Label htmlFor="site-description" className="font-medium">
+                  Site Description (SEO)
+                </Label>
+                <Input
+                  id="site-description"
+                  type="text"
+                  placeholder="Temporary Email Service Admin Panel"
+                  maxLength={160}
+                  value={siteDescription}
+                  onChange={(e) => setSiteDescription(e.target.value)}
+                  className="mt-2"
+                  required
+                />
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                  {siteDescription.length}/160 characters
+                </p>
+              </div>
+
               {/* Logo Upload */}
               <div>
                 <Label htmlFor="logo-upload" className="font-medium">
@@ -155,6 +246,27 @@ const BrandingSettings = () => {
                       type="file"
                       accept="image/*"
                       onChange={handleLogoChange}
+                      className="cursor-pointer"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Favicon Upload */}
+              <div>
+                <Label htmlFor="favicon-upload" className="font-medium">
+                  Favicon (Browser Icon)
+                </Label>
+                <p className="text-sm text-gray-500 dark:text-gray-400 mb-2">
+                  PNG, ICO, JPG (Max 1MB) - 32x32 pixels recommended
+                </p>
+                <div className="mt-2 flex gap-4">
+                  <div className="flex-1">
+                    <Input
+                      id="favicon-upload"
+                      type="file"
+                      accept="image/*"
+                      onChange={handleFaviconChange}
                       className="cursor-pointer"
                     />
                   </div>
@@ -202,13 +314,56 @@ const BrandingSettings = () => {
               )}
             </div>
 
+            {/* Favicon Preview */}
+            <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4 mb-6">
+              <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                Favicon Preview
+              </p>
+              <div className="flex items-center gap-2 p-3 bg-white dark:bg-gray-700 rounded border border-gray-200 dark:border-gray-600">
+                {faviconPreview ? (
+                  <>
+                    <Image
+                      src={faviconPreview}
+                      alt="Favicon preview"
+                      width={32}
+                      height={32}
+                      className="w-8 h-8"
+                    />
+                    <span className="text-sm">Favicon Ready</span>
+                  </>
+                ) : (
+                  <p className="text-sm text-gray-500">No favicon uploaded</p>
+                )}
+              </div>
+            </div>
+
             {/* Company Name Preview */}
-            <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
+            <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4 mb-4">
               <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">
                 Company Name
               </p>
               <p className="text-lg font-semibold text-gray-800 dark:text-gray-100">
                 {companyName || 'Your Company'}
+              </p>
+            </div>
+
+            {/* Site Title Preview */}
+            <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4 mb-4">
+              <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">
+                Browser Title
+              </p>
+              <p className="text-sm text-gray-800 dark:text-gray-100 font-mono">
+                {siteTitle || 'MailTemp - Admin Dashboard'}
+              </p>
+            </div>
+
+            {/* Site Description Preview */}
+            <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
+              <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">
+                Site Description
+              </p>
+              <p className="text-sm text-gray-800 dark:text-gray-100 line-clamp-2">
+                {siteDescription || 'Temporary Email Service Admin Panel'}
               </p>
             </div>
 

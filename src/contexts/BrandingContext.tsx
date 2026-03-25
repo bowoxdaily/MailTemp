@@ -11,6 +11,9 @@ export interface BrandingSettings {
   logo_filename: string | null
   brand_color: string
   favicon_url: string | null
+  favicon_filename: string | null
+  site_title: string
+  site_description: string
   created_at: string
   updated_at: string
 }
@@ -21,6 +24,7 @@ interface BrandingContextType {
   error: string | null
   updateBranding: (data: Partial<BrandingSettings>) => Promise<void>
   uploadLogo: (file: File) => Promise<string>
+  uploadFavicon: (file: File) => Promise<string>
   refetchBranding: () => Promise<void>
 }
 
@@ -29,6 +33,7 @@ const BrandingContext = createContext<BrandingContextType>({
   loading: true,
   error: null,
   updateBranding: async () => {},
+  uploadFavicon: async () => '',
   uploadLogo: async () => '',
   refetchBranding: async () => {},
 })
@@ -198,6 +203,68 @@ export function BrandingProvider({ children }: { children: React.ReactNode }) {
     }
   }
 
+  // Upload favicon to Supabase Storage
+  const uploadFavicon = async (file: File): Promise<string> => {
+    try {
+      console.log('[BrandingContext] Starting favicon upload:', file.name)
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) throw new Error('User not authenticated')
+
+      // Create unique filename
+      const timestamp = Date.now()
+      const extension = file.name.split('.').pop() || 'ico'
+      const filename = `favicon-${user.id}-${timestamp}.${extension}`
+      console.log('[BrandingContext] Upload favicon filename:', filename)
+
+      // Upload to storage with upsert to replace old favicon
+      const { data, error: uploadError } = await supabase.storage
+        .from('logos')
+        .upload(filename, file, { 
+          upsert: true,
+          contentType: file.type
+        })
+
+      if (uploadError) {
+        console.error('[BrandingContext] Favicon upload error:', uploadError)
+        throw new Error(uploadError.message || 'Failed to upload favicon to storage')
+      }
+      console.log('[BrandingContext] Favicon upload successful, data:', data)
+
+      if (!data) {
+        throw new Error('Upload succeeded but no data returned')
+      }
+
+      // Get public URL
+      const { data: { publicUrl } } = supabase.storage
+        .from('logos')
+        .getPublicUrl(filename)
+
+      // Before saving new favicon URL, delete old favicon if it exists
+      if (branding?.favicon_filename) {
+        try {
+          await supabase.storage
+            .from('logos')
+            .remove([branding.favicon_filename])
+        } catch (deleteErr) {
+          console.warn('Failed to delete old favicon:', deleteErr)
+        }
+      }
+
+      // Update database with favicon info
+      await updateBranding({
+        favicon_url: publicUrl,
+        favicon_filename: filename
+      })
+
+      return publicUrl
+    } catch (err) {
+      const errorMsg = err instanceof Error ? err.message : 'Failed to upload favicon'
+      console.error('Favicon upload error:', errorMsg)
+      setError(errorMsg)
+      throw new Error(errorMsg)
+    }
+  }
+
   // Refetch branding
   const refetchBranding = async () => {
     await fetchBranding()
@@ -215,6 +282,7 @@ export function BrandingProvider({ children }: { children: React.ReactNode }) {
         error,
         updateBranding,
         uploadLogo,
+        uploadFavicon,
         refetchBranding,
       }}
     >

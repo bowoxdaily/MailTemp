@@ -4,10 +4,12 @@ import './css/globals.css'
 import { ThemeProvider } from '@/components/theme-provider'
 import { AuthProvider } from '@/contexts/AuthContext'
 import { BrandingProvider } from '@/contexts/BrandingContext'
+import { BrandingHead } from '@/components/BrandingHead'
+import { getSiteTitle, getSiteDescription } from '@/lib/branding-metadata'
 
 export const metadata: Metadata = {
-  title: 'MailTemp - Admin Dashboard',
-  description: 'Temporary Email Service Admin Panel',
+  title: getSiteTitle(),
+  description: getSiteDescription(),
   icons: {
     icon: '/favicon.svg',
   },
@@ -32,6 +34,7 @@ export default function RootLayout({
           disableTransitionOnChange>
           <AuthProvider>
             <BrandingProvider>
+              <BrandingHead />
               {children}
             </BrandingProvider>
           </AuthProvider>

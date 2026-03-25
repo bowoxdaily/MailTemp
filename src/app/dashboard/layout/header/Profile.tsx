@@ -21,7 +21,7 @@ const Profile = () => {
         <DropdownMenuTrigger asChild>
           <span className="h-10 w-10 hover:text-primary hover:bg-lightprimary rounded-full flex justify-center items-center cursor-pointer group-hover/menu:bg-lightprimary group-hover/menu:text-primary">
             <Image
-              src="/dashboard/images/profile/user-1.jpg"
+              src="/images/profile/user-1.jpg"
               alt="Profile"
               height={35}
               width={35}
@@ -36,7 +36,7 @@ const Profile = () => {
         >
           <DropdownMenuItem asChild>
             <Link
-              href="/user-profile"
+              href="/dashboard/user-profile"
               className="px-3 py-2 flex items-center w-full gap-3 text-darkLink hover:bg-lightprimary hover:text-primary"
             >
               <Icon icon="solar:user-circle-outline" height={20} />

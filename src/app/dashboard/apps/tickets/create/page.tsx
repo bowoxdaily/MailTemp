@@ -1,10 +1,11 @@
 import CreateTicketForm from "@/app/components/apps/tickets/CreateTicketForm";
 import type { Metadata } from "next";
+import { getPageTitle } from "@/lib/branding-metadata";
 import BreadcrumbComp from "@/app/dashboard/layout/shared/breadcrumb/BreadcrumbComp";
 
 
 export const metadata: Metadata = {
-    title: "Ticket App",
+    title: getPageTitle("Create Ticket"),
 };
 
 const BCrumb = [

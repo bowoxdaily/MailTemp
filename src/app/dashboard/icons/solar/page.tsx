@@ -1,8 +1,9 @@
 import React from "react";
 import type { Metadata } from "next";
+import { getPageTitle } from "@/lib/branding-metadata";
 
 export const metadata: Metadata = {
-  title: "Solar Icons",
+  title: getPageTitle("Solar Icons"),
 };
 
 const page = () => {

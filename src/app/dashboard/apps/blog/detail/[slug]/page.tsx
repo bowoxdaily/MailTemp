@@ -4,8 +4,10 @@ import BlogDetailData from '@/app/components/apps/blog/detail';
 import React from 'react'
 import { BlogProvider } from '@/app/context/BlogContext/index';
 import type { Metadata } from "next";
+import { getPageTitle } from "@/lib/branding-metadata";
+
 export const metadata: Metadata = {
-  title: "Blog Details",
+  title: getPageTitle("Blog Details"),
 };
 
 const BCrumb = [
