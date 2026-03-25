@@ -1,56 +1,40 @@
-import RevenueForecast from "../components/dashboard/RevenueForecast";
-import NewCustomers from "../components/dashboard/NewCustomers";
-import TotalIncome from "../components/dashboard/TotalIncome";
-import ProductRevenue from "../components/dashboard/ProductRevenue";
-import DailyActivity from "../components/dashboard/DailyActivity";
-import BlogCards from "../components/dashboard/BlogCards";
-import Link from "next/link";
+import ActiveEmailsStats from "../components/dashboard/ActiveEmailsStats";
+import TotalUsersStats from "../components/dashboard/TotalUsersStats";
+import EmailsProcessedStats from "../components/dashboard/EmailsProcessedStats";
+import BlockedDomainsStats from "../components/dashboard/BlockedDomainsStats";
+import EmailActivityChart from "../components/dashboard/EmailActivityChart";
+import EmailDistribution from "../components/dashboard/EmailDistribution";
+import RecentEmails from "../components/dashboard/RecentEmails";
 
 const page = () => {
   return (
     <>
       <div className="grid grid-cols-12 gap-30">
+        {/* Stats Cards Row */}
+        <div className="lg:col-span-3 md:col-span-6 col-span-12">
+          <ActiveEmailsStats />
+        </div>
+        <div className="lg:col-span-3 md:col-span-6 col-span-12">
+          <TotalUsersStats />
+        </div>
+        <div className="lg:col-span-3 md:col-span-6 col-span-12">
+          <EmailsProcessedStats />
+        </div>
+        <div className="lg:col-span-3 md:col-span-6 col-span-12">
+          <BlockedDomainsStats />
+        </div>
+
+        {/* Charts Row */}
         <div className="lg:col-span-8 col-span-12">
-          <RevenueForecast />
+          <EmailActivityChart />
         </div>
         <div className="lg:col-span-4 col-span-12">
-          <div className="grid grid-cols-12 h-full items-stretch">
-            <div className="col-span-12 mb-30">
-              <NewCustomers />
-            </div>
-            <div className="col-span-12">
-              <TotalIncome />
-            </div>
-          </div>
+          <EmailDistribution />
         </div>
-        <div className="lg:col-span-8 col-span-12">
-          <ProductRevenue />
-        </div>
-        <div className="lg:col-span-4 col-span-12">
-          <DailyActivity />
-        </div>
+
+        {/* Recent Emails Table */}
         <div className="col-span-12">
-          <BlogCards />
-        </div>
-        <div className="col-span-12 text-center">
-          <p className="text-base">
-            Design and Developed by{" "}
-            <Link
-              href="https://adminmart.com/"
-              target="_blank"
-              className="pl-1 text-primary underline decoration-primary"
-            >
-              adminmart.com{" "}
-            </Link>
-            • Distributed by{" "}
-            <Link
-              href="https://themewagon.com/"
-              target="_blank"
-              className="pl-1 text-primary underline decoration-primary"
-            >
-              ThemeWagon
-            </Link>
-          </p>
+          <RecentEmails />
         </div>
       </div>
     </>
