@@ -2,6 +2,8 @@ import React from 'react'
 import type { Metadata } from 'next'
 import './css/globals.css'
 import { ThemeProvider } from '@/components/theme-provider'
+import { AuthProvider } from '@/contexts/AuthContext'
+import { BrandingProvider } from '@/contexts/BrandingContext'
 
 export const metadata: Metadata = {
   title: 'MailTemp - Admin Dashboard',
@@ -28,7 +30,11 @@ export default function RootLayout({
           defaultTheme='system'
           enableSystem
           disableTransitionOnChange>
-          {children}
+          <AuthProvider>
+            <BrandingProvider>
+              {children}
+            </BrandingProvider>
+          </AuthProvider>
         </ThemeProvider>
       </body>
     </html>

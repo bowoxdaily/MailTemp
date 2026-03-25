@@ -1,4 +1,4 @@
-import { NotesType } from "../(DashboardLayout)/types/apps/notes";
+import { NotesType } from "../dashboard/types/apps/notes";
 
 export const NotesData: NotesType[] = [
   {
