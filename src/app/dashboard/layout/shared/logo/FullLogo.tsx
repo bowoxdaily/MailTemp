@@ -1,14 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useBranding } from "@/contexts/BrandingContext";
 
 const FullLogo = () => {
   const { branding } = useBranding();
 
   return (
-    <Link href={"/dashboard"}>
+    <>
       {branding?.logo_url ? (
         <div className="flex items-center gap-2">
           <Image
@@ -35,7 +34,7 @@ const FullLogo = () => {
           </span>
         </div>
       )}
-    </Link>
+    </>
   );
 };
 
